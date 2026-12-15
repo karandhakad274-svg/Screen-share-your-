@@ -1,0 +1,34 @@
+name: Build APK
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip files
+        run: unzip -o ReadingFocus_upload.zip
+      - name: Arrange files
+        run: |
+          mkdir -p app/src/main/java/com/readingfocus/app app/src/main/res/xml app/src/main/res/mipmap-anydpi-v26 app/src/main/res/drawable
+          mv app_build.gradle.kts app/build.gradle.kts
+          mv AndroidManifest.xml app/src/main/
+          mv Main.kt app/src/main/java/com/readingfocus/app/
+          mv device_admin.xml app/src/main/res/xml/
+          mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/
+          mv ic_launcher_foreground.xml app/src/main/res/drawable/
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReadingFocus-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
